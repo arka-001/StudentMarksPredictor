@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Marks Predictor</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Animation Libraries CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/aos@2.3.1/dist/aos.css">
+
+    <!-- Animation Libraries JS -->
+    <script src="https://cdn.jsdelivr.net/npm/locomotive-scroll@4.1.4/dist/locomotive-scroll.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+    <div class="background-globes">
+        <div class="globe globe-1"></div>
+        <div class="globe globe-2"></div>
+    </div>
+
+    <div class="app-container" data-scroll-container>
+        <header data-aos="fade-down" data-aos-duration="1000">
+            <h1 data-aos="fade-right" data-aos-delay="200">Student Marks Predictor</h1>
+            <nav data-aos="fade-left" data-aos-delay="400">
+                <button class="nav-btn active" onclick="switchTab('predict')">Predictor</button>
+                <button class="nav-btn" onclick="switchTab('data')">Training Data</button>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Prediction Panel -->
+            <section id="predict-panel" class="panel active">
+                <div class="panel-content">
+                    <div class="form-card glass">
+                        <h2>Input Parameters</h2>
+
+                        <div id="no-data-warning"
+                            style="display: none; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.5); color: #fca5a5; padding: 15px; border-radius: 10px; margin-bottom: 20px; text-align: center;">
+                            <strong>Insufficient Data!</strong><br>
+                            Please go to 'Training Data' and add records or reset defaults.
+                        </div>
+
+                        <form id="predict-form">
+                            <div class="input-group">
+                                <label>Study Hours (Daily)</label>
+                                <input type="number" id="study_hours" step="0.5" min="0" max="24" required
+                                    placeholder="e.g. 5.5">
+                            </div>
+                            <div class="input-group">
+                                <label>Attendance (%)</label>
+                                <input type="number" id="attendance" step="1" min="0" max="100" required
+                                    placeholder="e.g. 85">
+                            </div>
+                            <div class="input-group">
+                                <label>Assignments Completed</label>
+                                <input type="number" id="assignments" step="1" min="0" required placeholder="e.g. 8">
+                            </div>
+                            <button type="submit" class="cta-btn">Predict Marks</button>
+                        </form>
+                    </div>
+
+                    <div class="result-card glass hidden" id="result-card">
+                        <h2>Prediction Result</h2>
+                        <div class="gauge-container">
+                            <div class="gauge-body">
+                                <div class="gauge-fill" id="gauge-fill"></div>
+                                <div class="gauge-cover">
+                                    <span id="predicted-score">0%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p id="prediction-text">High probability of success!</p>
+                    </div>
+                </div>
+
+                <div class="chart-card glass" data-aos="zoom-in" data-aos-duration="1000">
+                    <h2>Performance Analysis (2D)</h2>
+                    <canvas id="performanceChart"></canvas>
+                </div>
+
+                <div class="chart-card glass" style="margin-top: 30px;" data-aos="zoom-in" data-aos-delay="200"
+                    data-aos-duration="1000">
+                    <h2>3D Performance Visualization</h2>
+                    <div id="threejs-container" class="lazy-load"
+                        style="width: 100%; height: 400px; position: relative;">
+                        <!-- Three.js 3D scene will render here -->
+                        <div class="skeleton skeleton-card"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                        <p style="text-align: left; color: var(--text-gray); font-size: 0.8rem; margin: 0;">
+                            🖱️ <strong>Left-drag:</strong> Rotate • <strong>Right-drag:</strong> Pan •
+                            <strong>Scroll:</strong> Zoom
+                        </p>
+                        <button onclick="resetCamera3D()" class="action-btn"
+                            style="padding: 8px 15px; font-size: 0.85rem;">
+                            Reset View
+                        </button>
+                    </div>
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>Attendance</label>
+                        <input type="number" id="new_attendance" step="1" min="0" max="100" required>
+                    </div>
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>Assignments</label>
+                        <input type="number" id="new_assignments" step="1" min="0" required>
+                    </div>
+                    <div class="input-group" style="margin-bottom: 0;">
+                        <label>Marks</label>
+                        <input type="number" id="new_marks" step="0.5" min="0" max="100" required>
+                    </div>
+                    <button type="submit" class="cta-btn" style="padding: 12px 20px;">Add</button>
+                    </form>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat-card glass">
+                        <h3>Total Records</h3>
+                        <p id="total-records"><span class="skeleton skeleton-text"></span></p>
+                    </div>
+                    <div class="stat-card glass">
+                        <h3>Avg Marks</h3>
+                        <p id="avg-marks"><span class="skeleton skeleton-text"></span></p>
+                    </div>
+                    <div class="stat-card glass">
+                        <h3>Avg Hours</h3>
+                        <p id="avg-hours"><span class="skeleton skeleton-text"></span></p>
+                    </div>
+                </div>
+
+                <!-- Category Distribution Stats -->
+                <div class="stats-row" style="margin-top: 20px;">
+                    <div class="stat-card glass" style="border-left: 4px solid #22c55e;">
+                        <h3 style="color: #22c55e;">Advanced</h3>
+                        <p id="count-adv"><span class="skeleton skeleton-text"></span></p>
+                    </div>
+                    <div class="stat-card glass" style="border-left: 4px solid #eab308;">
+                        <h3 style="color: #eab308;">Intermediate</h3>
+                        <p id="count-inter"><span class="skeleton skeleton-text"></span></p>
+                    </div>
+                    <div class="stat-card glass" style="border-left: 4px solid #ef4444;">
+                        <h3 style="color: #ef4444;">Basic</h3>
+                        <p id="count-basic"><span class="skeleton skeleton-text"></span></p>
+                    </div>
+                </div>
+
+                <div class="table-container glass">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Hours</th>
+                                <th>Attendance</th>
+                                <th>Assignments</th>
+                                <th>Marks</th>
+                                <th>Category</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="data-table-body">
+                            <!-- Skeleton loader rows -->
+                            <tr class="skeleton-row">
+                                <td colspan="6">
+                                    <div class="skeleton skeleton-table-row"></div>
+                                </td>
+                            </tr>
+                            <tr class="skeleton-row">
+                                <td colspan="6">
+                                    <div class="skeleton skeleton-table-row"></div>
+                                </td>
+                            </tr>
+                            <tr class="skeleton-row">
+                                <td colspan="6">
+                                    <div class="skeleton skeleton-table-row"></div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/static/js/animations.js"></script>
+    <script src="/static/js/threejs-viz.js"></script>
+    <script src="/static/js/app.js?v=2"></script>
+</body>
+
+</html>
